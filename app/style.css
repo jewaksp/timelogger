@@ -1,0 +1,94 @@
+:root {
+  --bg: #f5f6f8;
+  --card: #ffffff;
+  --text: #1d2330;
+  --muted: #5f6b7a;
+  --accent: #2f6fde;
+  --border: #dde2e9;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+  background: var(--accent);
+  color: #fff;
+}
+
+header h1 { margin: 0; font-size: 1.4rem; }
+header .help { color: #fff; font-weight: 600; }
+
+main {
+  max-width: 760px;
+  margin: 24px auto;
+  padding: 0 16px;
+  display: grid;
+  gap: 20px;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 20px;
+}
+
+.card h2 { margin-top: 0; font-size: 1.1rem; }
+
+form {
+  display: grid;
+  grid-template-columns: 160px 1fr 100px auto;
+  gap: 12px;
+  align-items: end;
+}
+
+label {
+  display: grid;
+  gap: 4px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+input {
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font: inherit;
+  color: var(--text);
+}
+
+button {
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+button.delete {
+  background: transparent;
+  color: #b3261e;
+  padding: 4px 8px;
+}
+
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
+th { font-size: 0.85rem; color: var(--muted); }
+tfoot td { font-weight: 600; border-bottom: 0; }
+.num { text-align: right; }
+
+@media (max-width: 600px) {
+  form { grid-template-columns: 1fr; }
+}

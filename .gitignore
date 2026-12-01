@@ -1,0 +1,6 @@
+_site/
+site/
+pr-code.diff
+comment.md
+__pycache__/
+.DS_Store

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Time logger</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Time logger</h1>
+    <a class="help" href="docs/">Help</a>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>Log time</h2>
+      <form id="entry-form">
+        <label>Date
+          <input type="date" id="date" required>
+        </label>
+        <label>Task
+          <input type="text" id="task" placeholder="What did you work on?" required>
+        </label>
+        <label>Hours
+          <input type="number" id="hours" min="0.25" max="24" step="0.25" required>
+        </label>
+        <button type="submit">Add entry</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Entries</h2>
+      <table id="entries">
+        <thead>
+          <tr><th>Date</th><th>Task</th><th class="num">Hours</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+        <tfoot>
+          <tr><td colspan="2">Total</td><td class="num" id="total">0</td><td></td></tr>
+        </tfoot>
+      </table>
+      <p id="empty">No entries yet.</p>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

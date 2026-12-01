@@ -1,0 +1,20 @@
+site_name: Time logger help
+site_url: https://jewaksp.github.io/timelogger/docs/
+repo_url: https://github.com/jewaksp/timelogger
+edit_uri: edit/main/docs/
+docs_dir: docs
+
+nav:
+  - Time logger: index.md
+  - Logging time: log-time.md
+  - Entries: entries.md
+
+theme:
+  name: material
+  features:
+    - content.action.edit
+
+markdown_extensions:
+  - tables
+  - toc:
+      permalink: true
