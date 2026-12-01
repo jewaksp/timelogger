@@ -17,6 +17,6 @@ The entry is added to the [Entries](entries.md) list, and the **Total** is updat
 |---|---|
 | **Date** | The date you worked on the task. |
 | **Task** | A short description of the work. |
-| **Hours** | The time you spent on the task, in steps of 0.25 hours (15 minutes). The value must be between 0.25 and 24. |
+| **Hours** | The time you spent on the task, in steps of 0.5 hours (30 minutes). The value must be between 0.5 and 24. |
 
 All fields are required. You cannot add an entry until each field has a value.
