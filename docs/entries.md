@@ -14,6 +14,9 @@ The **Entries** section lists every entry you have added, with the most recent d
 
 Click **Export** next to the **Entries** heading.
 
+!!! note "Note!"
+    You see **Export** only when you have at least one entry.
+
 A text file is downloaded to your computer. The file name is `time-log-` followed by today's date, for example `time-log-2026-12-02.txt`.
 
 The file contains the same entries as the list, with the most recent date first. The values on each line are separated by tabs. You can open the file in a spreadsheet program.
@@ -23,8 +26,6 @@ The file contains the same entries as the list, with the most recent date first.
 - The last line contains the total hours.
 
 If a task description contains a tab, the tab is replaced by a space in the file.
-
-You can export only when you have at least one entry.
 
 ## Deleting an entry
 
