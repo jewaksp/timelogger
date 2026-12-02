@@ -14,7 +14,7 @@ The repository holds both the product and its documentation, so a code change an
 | `scripts/publish_confluence.py` | Converts the Markdown pages to Confluence format and creates or updates the matching pages in Confluence. It also publishes and deletes the review pages of a pull request. |
 | `scripts/highlight.py` | Compares a page with the version on `main` and highlights added and changed text in green. |
 | `scripts/mkdocs_hooks.py` | Adds the green highlights and a review banner to the HTML preview of a pull request. |
-| `STYLE.md` | The writing rules that the styled AI draft follows. |
+| `STYLE.md` | The writing rules that the AI draft follows. |
 | `.github/workflows/doc-drafts.yml` | Drafts the doc change when a pull request changes `app/`. |
 | `.github/workflows/review.yml` | Publishes review previews of the documentation in a pull request, and removes them when the pull request is closed. |
 | `.github/workflows/publish.yml` | Publishes the product, the HTML help and Confluence when a change is merged to `main`. It also builds the HTML previews of open pull requests. |
@@ -22,9 +22,7 @@ The repository holds both the product and its documentation, so a code change an
 ## Process
 
 1. A developer changes the product in `app/` and opens a pull request.
-2. The **Doc drafts** workflow runs Claude twice on the code change:
-    - The raw draft gets no writing rules. Claude posts it as a comment in the pull request, for comparison only.
-    - The styled draft follows `STYLE.md`. The workflow commits it to the pull request.
+2. The **Doc drafts** workflow runs Claude on the code change. Claude drafts the doc change following `STYLE.md`, and the workflow commits the draft to the pull request.
 3. The **Review previews** workflow publishes the documentation in the pull request for review, with added and changed text highlighted in green:
     - An HTML preview at `https://jewaksp.github.io/timelogger/preview/pr-<number>/docs/`. The product in the pull request is at `https://jewaksp.github.io/timelogger/preview/pr-<number>/`.
     - Confluence review pages under a page called **Review: PR #&lt;number&gt;**.
@@ -51,9 +49,9 @@ Open these tabs in one browser:
 | Confluence | https://wallin.atlassian.net/wiki/spaces/TLD |
 | Pull request | The pull request you open during the demo |
 
-Choose a code change that needs new text in the documentation, such as a new field, a new setting or a new output. A change to an existing value, such as a limit, only changes a number in a sentence that is already there, so the raw and styled drafts look the same.
+Choose a code change that needs new text in the documentation, such as a new field, a new setting or a new output.
 
-The drafts take one to two minutes after you open the pull request. Publishing takes about a minute after the merge. Reload the HTML help and Confluence tabs to show the result.
+The draft takes one to two minutes after you open the pull request. Publishing takes about a minute after the merge. Reload the HTML help and Confluence tabs to show the result.
 
 ## Settings
 

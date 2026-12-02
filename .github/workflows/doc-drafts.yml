@@ -1,8 +1,7 @@
 name: Doc drafts
 
-# When a pull request changes the product code in app/, Claude drafts the doc change twice:
-#   raw:    no style guide. The draft is posted as a comment for comparison.
-#   styled: follows STYLE.md. The draft is committed to the pull request for review.
+# When a pull request changes the product code in app/, Claude drafts the doc change,
+# following STYLE.md, and the draft is committed to the pull request for review.
 
 on:
   pull_request:
@@ -48,43 +47,8 @@ jobs:
             echo "app_changed=true" >> "$GITHUB_OUTPUT"
           fi
 
-  raw:
-    name: Raw AI draft
-    needs: check
-    if: needs.check.outputs.app_changed == 'true'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
-          fetch-depth: 0
-      - name: Collect the code diff and remove the style guide
-        run: |
-          git diff ${{ github.event.pull_request.base.sha }}...HEAD -- app/ > pr-code.diff
-          rm -f STYLE.md
-      - uses: anthropics/claude-code-action@v1
-        with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          prompt: ${{ env.TASK }}
-          claude_args: --allowedTools "Read,Edit,Write,Glob,Grep"
-      - name: Post the raw draft as a comment
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          {
-            echo "## Raw AI draft (no style guide)"
-            echo
-            echo "This is the doc change Claude proposes without \`STYLE.md\`. It is for comparison only and is not committed."
-            echo
-            echo '```diff'
-            git diff -- docs/ mkdocs.yml
-            echo '```'
-          } > comment.md
-          gh pr comment ${{ github.event.pull_request.number }} --body-file comment.md
-
-  styled:
-    name: Styled AI draft
+  draft:
+    name: AI doc draft
     needs: check
     if: needs.check.outputs.app_changed == 'true'
     runs-on: ubuntu-latest
@@ -104,7 +68,7 @@ jobs:
             Read STYLE.md before you write anything, and follow it for every sentence you write or change.
             Before you finish, check your changes against each rule in STYLE.md and correct any that break a rule.
           claude_args: --allowedTools "Read,Edit,Write,Glob,Grep"
-      - name: Commit the styled draft to the pull request
+      - name: Commit the draft to the pull request
         run: |
           rm -f pr-code.diff
           if git diff --quiet -- docs/ mkdocs.yml; then
@@ -114,7 +78,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/ mkdocs.yml
-          git commit -m "docs: styled AI draft for #${{ github.event.pull_request.number }} [skip ci]"
+          git commit -m "docs: AI draft for #${{ github.event.pull_request.number }} [skip ci]"
           git push
       # [skip ci] keeps the draft commit from starting workflows, so the review previews are started here.
       - name: Publish the review previews
