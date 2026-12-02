@@ -1,5 +1,9 @@
 name: Publish
 
+# Publishes the product and the HTML help from main to GitHub Pages, and the help to Confluence.
+# The Pages site also holds a highlighted preview of each open pull request under /preview/pr-N/.
+# The Review previews workflow starts this workflow when a preview has to be added, updated or removed.
+
 on:
   push:
     branches: [main]
@@ -7,6 +11,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
   pages: write
   id-token: write
 
@@ -16,22 +21,42 @@ concurrency:
 
 jobs:
   pages:
-    name: Product and HTML help
+    name: Product, HTML help and previews
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      NO_MKDOCS_2_WARNING: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install mkdocs-material
-      - name: Build the site
+      - run: pip install mkdocs-material beautifulsoup4
+
+      - name: Build the product and the help
         run: |
           mkdir -p _site
           cp -r app/. _site/
           mkdocs build --strict --site-dir _site/docs
+
+      - name: Build a preview of each open pull request that changes the help
+        run: |
+          for pr in $(gh pr list -R "$GITHUB_REPOSITORY" --state open --json number,files \
+                      -q '.[] | select(any(.files[].path; startswith("docs/") or . == "mkdocs.yml")) | .number'); do
+            echo "Preview of pull request #$pr"
+            git fetch -q origin "pull/$pr/head:pr-$pr"
+            git worktree add -q "../pr-$pr" "pr-$pr"
+            mkdir -p "_site/preview/pr-$pr"
+            cp -r "../pr-$pr/app/." "_site/preview/pr-$pr/"
+            (cd "../pr-$pr" && \
+              HIGHLIGHT_BASE="$GITHUB_WORKSPACE/docs" PREVIEW_PR="$pr" \
+              PREVIEW_PR_URL="https://github.com/$GITHUB_REPOSITORY/pull/$pr" \
+              mkdocs build --site-dir "$GITHUB_WORKSPACE/_site/preview/pr-$pr/docs")
+          done
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
@@ -40,13 +65,14 @@ jobs:
 
   confluence:
     name: Confluence
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install markdown
+      - run: pip install markdown beautifulsoup4 pyyaml
       - name: Publish to Confluence
         env:
           CONFLUENCE_BASE_URL: ${{ vars.CONFLUENCE_BASE_URL }}

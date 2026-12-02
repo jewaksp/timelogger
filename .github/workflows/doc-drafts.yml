@@ -13,6 +13,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  actions: write
   id-token: write
 
 concurrency:
@@ -27,8 +28,30 @@ env:
     Do not edit mkdocs.yml unless you add a new page.
 
 jobs:
+  check:
+    name: Check for code changes
+    runs-on: ubuntu-latest
+    outputs:
+      app_changed: ${{ steps.check.outputs.app_changed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # A later push to the pull request only gets new drafts when it changes app/.
+      # A push that only edits docs/ is the writer's review work and is left alone.
+      - id: check
+        run: |
+          if [ "${{ github.event.action }}" = "synchronize" ] && \
+             git diff --quiet ${{ github.event.before }} ${{ github.event.after }} -- app/; then
+            echo "app_changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "app_changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
   raw:
     name: Raw AI draft
+    needs: check
+    if: needs.check.outputs.app_changed == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -62,6 +85,8 @@ jobs:
 
   styled:
     name: Styled AI draft
+    needs: check
+    if: needs.check.outputs.app_changed == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -91,3 +116,8 @@ jobs:
           git add docs/ mkdocs.yml
           git commit -m "docs: styled AI draft for #${{ github.event.pull_request.number }} [skip ci]"
           git push
+      # [skip ci] keeps the draft commit from starting workflows, so the review previews are started here.
+      - name: Publish the review previews
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run review.yml -R "$GITHUB_REPOSITORY" --ref main -f pr=${{ github.event.pull_request.number }}
