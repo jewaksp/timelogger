@@ -1,0 +1,106 @@
+name: Review previews
+
+# While a pull request that changes the documentation is open, its pages are published for review:
+#   Confluence: review pages under "Review: PR #N", with changes highlighted in green.
+#   HTML help:  a preview site under /preview/pr-N/, built by the Publish workflow.
+# When the pull request is merged or closed, the review pages and the preview are removed.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+    paths:
+      - "docs/**"
+      - "mkdocs.yml"
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Pull request number
+        required: true
+
+permissions:
+  contents: read
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: review-${{ github.event.pull_request.number || inputs.pr }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      PR: ${{ github.event.pull_request.number || inputs.pr }}
+      CONFLUENCE_BASE_URL: ${{ vars.CONFLUENCE_BASE_URL }}
+      CONFLUENCE_SPACE: ${{ vars.CONFLUENCE_SPACE }}
+      CONFLUENCE_PARENT_ID: ${{ vars.CONFLUENCE_PARENT_ID }}
+      CONFLUENCE_EMAIL: ${{ secrets.CONFLUENCE_EMAIL }}
+      CONFLUENCE_TOKEN: ${{ secrets.CONFLUENCE_TOKEN }}
+    steps:
+      - name: Read the pull request
+        id: pr
+        run: |
+          gh pr view "$PR" -R "$GITHUB_REPOSITORY" --json state,title,url,headRefOid,baseRefName > pr.json
+          echo "state=$(jq -r .state pr.json)" >> "$GITHUB_OUTPUT"
+          echo "head=$(jq -r .headRefOid pr.json)" >> "$GITHUB_OUTPUT"
+          echo "base=$(jq -r .baseRefName pr.json)" >> "$GITHUB_OUTPUT"
+          echo "title=$(jq -r .title pr.json)" >> "$GITHUB_OUTPUT"
+          echo "url=$(jq -r .url pr.json)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.pr.outputs.head }}
+          path: pr
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.pr.outputs.base }}
+          path: base
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install markdown beautifulsoup4 pyyaml
+
+      - name: Delete the review pages
+        if: steps.pr.outputs.state != 'OPEN'
+        run: python base/scripts/publish_confluence.py --cleanup "$PR"
+
+      - name: Publish the review pages
+        id: confluence
+        if: steps.pr.outputs.state == 'OPEN'
+        env:
+          PR_TITLE: ${{ steps.pr.outputs.title }}
+          PR_URL: ${{ steps.pr.outputs.url }}
+        run: python pr/scripts/publish_confluence.py --docs pr/docs --review "$PR" --base base/docs
+
+      - name: Rebuild the HTML previews
+        run: gh workflow run publish.yml -R "$GITHUB_REPOSITORY" --ref main
+
+      - name: Add the review links to the pull request
+        if: steps.pr.outputs.state == 'OPEN'
+        env:
+          REVIEW_URL: ${{ steps.confluence.outputs.review_url }}
+        run: |
+          marker="<!-- review-links -->"
+          if gh pr view "$PR" -R "$GITHUB_REPOSITORY" --json comments -q '.comments[].body' | grep -q "$marker"; then
+            echo "The review links are already in the pull request."
+            exit 0
+          fi
+          owner="${GITHUB_REPOSITORY%%/*}"
+          repo="${GITHUB_REPOSITORY#*/}"
+          {
+            echo "$marker"
+            echo "## Review the documentation"
+            echo
+            echo "Added and changed text is highlighted in green in both previews."
+            echo
+            echo "| **Preview** | **Comments** |"
+            echo "|---|---|"
+            echo "| [HTML help](https://${owner}.github.io/${repo}/preview/pr-${PR}/docs/) | Comment on the changed lines under **Files changed** in this pull request. |"
+            echo "| [Confluence review pages](${REVIEW_URL}) | Select text and add an inline comment. |"
+            echo
+            echo "The HTML preview is ready about a minute after this comment. Both previews are updated when the pull request changes, and removed when it is merged or closed."
+            echo
+            echo "When the text is ready, approve this pull request."
+          } > comment.md
+          gh pr comment "$PR" -R "$GITHUB_REPOSITORY" --body-file comment.md

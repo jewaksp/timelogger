@@ -11,10 +11,13 @@ The repository holds both the product and its documentation, so a code change an
 | `app/` | The product: a single web page (`index.html`, `app.js`, `style.css`). Entries are saved in the browser, so the product needs no server. |
 | `docs/` | The user documentation, written in Markdown. This is the only place where the documentation is written. |
 | `mkdocs.yml` | The settings for building the HTML help from `docs/`: the site name and the page order. |
-| `scripts/publish_confluence.py` | Converts the Markdown pages to Confluence format and creates or updates the matching pages in Confluence. |
+| `scripts/publish_confluence.py` | Converts the Markdown pages to Confluence format and creates or updates the matching pages in Confluence. It also publishes and deletes the review pages of a pull request. |
+| `scripts/highlight.py` | Compares a page with the version on `main` and highlights added and changed text in green. |
+| `scripts/mkdocs_hooks.py` | Adds the green highlights and a review banner to the HTML preview of a pull request. |
 | `STYLE.md` | The writing rules that the styled AI draft follows. |
 | `.github/workflows/doc-drafts.yml` | Drafts the doc change when a pull request changes `app/`. |
-| `.github/workflows/publish.yml` | Publishes the product, the HTML help and Confluence when a change is merged to `main`. |
+| `.github/workflows/review.yml` | Publishes review previews of the documentation in a pull request, and removes them when the pull request is closed. |
+| `.github/workflows/publish.yml` | Publishes the product, the HTML help and Confluence when a change is merged to `main`. It also builds the HTML previews of open pull requests. |
 
 ## Process
 
@@ -22,9 +25,17 @@ The repository holds both the product and its documentation, so a code change an
 2. The **Doc drafts** workflow runs Claude twice on the code change:
     - The raw draft gets no writing rules. Claude posts it as a comment in the pull request, for comparison only.
     - The styled draft follows `STYLE.md`. The workflow commits it to the pull request.
-3. A writer reviews the styled draft in the pull request, comments on it or edits it, and approves it.
-4. The pull request is merged to `main`.
-5. The **Publish** workflow publishes the updated product and HTML help to GitHub Pages, and updates the pages in Confluence.
+3. The **Review previews** workflow publishes the documentation in the pull request for review, with added and changed text highlighted in green:
+    - An HTML preview at `https://jewaksp.github.io/timelogger/preview/pr-<number>/docs/`. The product in the pull request is at `https://jewaksp.github.io/timelogger/preview/pr-<number>/`.
+    - Confluence review pages under a page called **Review: PR #&lt;number&gt;**.
+
+    A comment in the pull request links to both previews.
+4. Reviewers comment:
+    - On the HTML preview, they comment on the changed lines under **Files changed** in the pull request. Comments directly on the HTML page need a separate comment tool.
+    - On the Confluence review pages, they add inline comments.
+5. The writer updates the Markdown in the pull request. Each update refreshes both previews.
+6. When the text is ready, the reviewers approve the pull request and it is merged to `main`.
+7. The **Publish** workflow publishes the updated product and HTML help to GitHub Pages, and updates the pages in Confluence. The review pages and the HTML preview are removed.
 
 The documentation is written once, in `docs/`. The HTML help and the Confluence pages are generated from it, so the two never differ. Do not edit the Confluence pages directly, because the next publish overwrites them.
 
