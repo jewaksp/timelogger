@@ -7,6 +7,7 @@ The **Entries** section lists every entry you have added, with the most recent d
 | **Column** | **Description** |
 |---|---|
 | **Date** | The date you entered for the task. |
+| **Category** | The category you selected for the task. If an entry has no category, the cell is empty. |
 | **Task** | The description you entered for the task. |
 | **Hours** | The time you entered for the task. |
 

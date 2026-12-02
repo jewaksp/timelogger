@@ -5,12 +5,14 @@ const STORAGE_KEY = "timelogger.entries";
 // so a new column only has to be added here and in the form.
 const COLUMNS = [
   { key: "date", label: "Date" },
+  { key: "category", label: "Category" },
   { key: "task", label: "Task" },
   { key: "hours", label: "Hours", numeric: true },
 ];
 
 const form = document.getElementById("entry-form");
 const dateInput = document.getElementById("date");
+const categoryInput = document.getElementById("category");
 const taskInput = document.getElementById("task");
 const hoursInput = document.getElementById("hours");
 const table = document.getElementById("entries");
@@ -106,6 +108,7 @@ form.addEventListener("submit", (event) => {
   entries.push({
     id: crypto.randomUUID(),
     date: dateInput.value,
+    category: categoryInput.value,
     task: taskInput.value.trim(),
     hours: Number(hoursInput.value),
   });
