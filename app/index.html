@@ -30,16 +30,11 @@
     </section>
 
     <section class="card">
-      <h2>Entries</h2>
-      <table id="entries">
-        <thead>
-          <tr><th>Date</th><th>Task</th><th class="num">Hours</th><th></th></tr>
-        </thead>
-        <tbody></tbody>
-        <tfoot>
-          <tr><td colspan="2">Total</td><td class="num" id="total">0</td><td></td></tr>
-        </tfoot>
-      </table>
+      <div class="section-head">
+        <h2>Entries</h2>
+        <button type="button" id="export" class="secondary">Export</button>
+      </div>
+      <table id="entries"></table>
       <p id="empty">No entries yet.</p>
     </section>
   </main>

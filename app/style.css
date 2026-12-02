@@ -77,6 +77,21 @@ button {
   cursor: pointer;
 }
 
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.section-head h2 { margin: 0; }
+
+button.secondary {
+  background: transparent;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+}
+
 button.delete {
   background: transparent;
   color: #b3261e;
