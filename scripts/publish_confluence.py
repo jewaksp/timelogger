@@ -32,6 +32,7 @@ from pathlib import Path
 
 import markdown
 import yaml
+from bs4 import BeautifulSoup
 
 sys.path.insert(0, os.path.dirname(__file__))
 from highlight import mark_changes, mark_with_span  # noqa: E402
@@ -134,10 +135,39 @@ def title_of(md):
 
 def to_html(md):
     body = re.sub(r"^# .+\n", "", md, count=1, flags=re.MULTILINE)
-    return markdown.markdown(body, extensions=["tables"])
+    return markdown.markdown(body, extensions=["admonition", "tables"])
+
+
+# Markdown admonition types and the Confluence panel types they become.
+# The label written in the Markdown ("Note!", "Hint!", "Caution!") is kept as the bold first line.
+PANEL_TYPES = {"note": "note", "tip": "success", "hint": "success", "danger": "error",
+               "warning": "warning", "caution": "warning", "info": "info", "example": "info"}
+
+
+def to_panels(html):
+    """Turn each admonition into a native Confluence Cloud panel."""
+    if "admonition" not in html:
+        return html
+    soup = BeautifulSoup(html, "html.parser")
+    for box in soup.select("div.admonition"):
+        kind = next((c for c in box["class"] if c != "admonition"), "note")
+        title = box.find("p", class_="admonition-title")
+        label = title.decode_contents() if title else ""
+        if title:
+            title.extract()
+        content = (f"<p><strong>{label}</strong></p>" if label else "") + box.decode_contents().strip()
+        panel = (
+            f'<ac:adf-extension><ac:adf-node type="panel">'
+            f'<ac:adf-attribute key="panel-type">{PANEL_TYPES.get(kind, "note")}</ac:adf-attribute>'
+            f"<ac:adf-content>{content}</ac:adf-content></ac:adf-node>"
+            f"<ac:adf-fallback>{content}</ac:adf-fallback></ac:adf-extension>"
+        )
+        box.replace_with(BeautifulSoup(panel, "html.parser"))
+    return str(soup)
 
 
 def to_storage(html, titles, notice):
+    html = to_panels(html)
     # Links between Markdown pages become links to the matching Confluence pages.
     for name, title in titles.items():
         link = (
