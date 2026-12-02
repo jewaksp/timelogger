@@ -5,7 +5,7 @@ You log time in the **Log time** section at the top of the page. Each entry is o
 ## Adding an entry
 
 1. In **Date**, select the date you worked on the task. The field contains today's date when you open the page.
-2. In **Category**, select the type of work.
+2. In the **Category** drop-down list, select the type of work.
 3. In **Task**, enter a short description of the work.
 4. In **Hours**, enter the time you spent on the task.
 5. Click **Add entry**.
